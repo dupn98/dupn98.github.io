@@ -181,7 +181,7 @@ Nếu thay $a + 2 \le b$ bằng $a < b$ (tức $a + 1 \le b$) thì chỉ hằng 
 
 ## Hai trường hợp khác
 
-- **Nhiều cận cùng phía:** lấy $\max$ của các cận dưới, $\min$ của các cận trên. Ví dụ $\sum_{a=1}^{n}\sum_{b=1}^{n}\sum_{c=\max(a,b)}^{n} f(c)$: đặt $c$ ra ngoài, $a$ và $b$ mỗi biến chạy $1..c$ và độc lập nhau, nên tổng bằng $\sum_{c=1}^{n} f(c)\,c^2$.
+- **Nhiều cận cùng phía:** lấy $\max$ của các cận dưới, $\min$ của các cận trên. Ví dụ $\sum_{a=1}^{n}\sum_{b=1}^{n}\sum_{c=\max(a,b)}^{n} f(c)$. Mấu chốt: $c \ge \max(a,b) \iff c \ge a$ và $c \ge b$, nên $\max$ chỉ là cách viết gọn của hai điều kiện. Khi $c$ ở trong, nó bị hai cận dưới nên phải lấy $\max$. Đặt $c$ ra ngoài thì hai điều kiện thành $a \le c$ và $b \le c$, mỗi biến chỉ còn một cận trên nên $\max$ biến mất: $a$ và $b$ mỗi biến chạy $1..c$, độc lập nhau, và tổng bằng $\sum_{c=1}^{n} f(c)\,c^2$. Với $n = 2$, cả hai cách đều đếm đúng $5$ bộ $(a,b,c)$: $(1,1,1), (1,1,2), (1,2,2), (2,1,2), (2,2,2)$; cách mới gom thành $c = 1$ có $1$ bộ, $c = 2$ có $4$ bộ, $1 + 4 = 1^2 + 2^2$.
 - **Hệ số khác 1:** $b \ge 2a + 1$ cho $a \le \lfloor (b-1)/2 \rfloor$. Ví dụ $\sum_{a=1}^{n}\sum_{b=2a+1}^{n} f(b) = \sum_{b=3}^{n} f(b)\lfloor (b-1)/2 \rfloor$, vì cận $a \le n$ thừa.
 
 ## Bẫy: khoảng rỗng
