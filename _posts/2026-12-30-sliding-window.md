@@ -12,7 +12,7 @@ mermaid: false
 
 Mình từng nhớ sliding window thành hai mẹo: tìm ngắn nhất thì co khi đoạn còn hợp lệ, tìm dài nhất thì co khi đoạn đang hỏng. Dùng được, nhưng khó giải thích vì sao đúng, và gặp bài lạ thì không biết chọn mẹo nào.
 
-Thật ra cả hai cùng tìm một vị trí: với mỗi đầu phải $r$, đầu trái lớn nhất mà đoạn có một tính chất $P$. Chỉ cần chứng minh một lần, sau đó mỗi bài chỉ việc chọn $P$.
+Thật ra cả hai cùng tìm một vị trí: với mỗi đầu phải $r$, đầu trái lớn nhất mà đoạn có một tính chất $P$. Chỉ cần chứng minh một lần, sau đó mỗi bài chỉ còn chọn $P$ và tìm cách kiểm tra $P$ thật nhanh.
 
 ## Ý tưởng 
 
@@ -58,11 +58,10 @@ Giả thiết "Nới ra vẫn giữ $P$" được dùng hai lần, mỗi lần m
 ``` java 
 int l = 0;
 
-for(int r = 0; r < n; r ++){
-    // step 1:  thêm a[r]
+for (int r = 0; r < n; r++) {
+    // bước 1: thêm a[r]
 
-
-    // step 2: bỏ a[l]
+    // bước 2: bỏ a[l]
     while (l <= r && /* [l, r] có P */){
         // bỏ a[l] 
         l++;
@@ -96,6 +95,7 @@ Gọi $Q$ là điều kiện của đề. Hỏi lần lượt:
 
 1. Đoạn đang có $Q$, **nới ra** có chắc vẫn có $Q$ không? Có thì lấy $P=Q$. 
 2. Nếu không: đoạn đang có $Q$, **co lại** có chắc vẫn có $Q$ không? Có thì lấy $P = \neg Q$ (phủ định của $Q$).
+3. Cả hai đều không: xem phần "Khi chưa chọn được P".
 
 Câu 2 lật được sang $\neg Q$ vì:
 
@@ -118,6 +118,13 @@ Lấy hai đoạn $A \subseteq B$ bất kỳ. Vế trái nói: $B$ có $Q$ thì 
 | 713  | tích $< K$, số nguyên dương | không       | có         | tích $\ge K$        | số đoạn không có $P$  |
 
 Mỗi bài có hai việc: chọn $P$ và tìm cách kiểm tra $P$ thật nhanh.
+
+Không chắc hai câu trả lời thì dùng brute force để in dãy đúng/sai của $Q$ theo $l$, với từng $r$. Chọn được $P$ khi và chỉ khi đủ hai điều:
+
+- Mọi dãy đều có dạng `Q Q Q x x x`, hoặc mọi dãy đều có dạng `x x Q Q Q`. 
+- Ranh giới không lùi khi $r$ tăng.
+
+Thiếu một điều là khung có thể sai. Ví dụ `[3, -1]` với $Q$ = "tổng $\ge 3$": dãy tại $r = 0$ là `Q`, tại $r = 1$ là `x x`, đều đúng dạng, nhưng $L$ lùi từ $0$ về $-1$. `l` không lùi theo nên khung đếm ra 2 đoạn có $Q$, thực tế chỉ có 1.
 
 ## Bốn kiểu đề 
 
@@ -252,7 +259,7 @@ Hai dòng đầu trừ thẳng được. Ba dòng sau thì không, nên phải l
 
 Với OR: `[6, 6]` và `[6]` đều có OR bằng 6. Bỏ một số 6, đoạn đầu còn 6, đoạn sau còn 0. Chỉ biết OR và số bị bỏ thì chưa đủ để tính kết quả mới, nên phải đếm số phần tử bật từng bit. Một bit còn trong OR khi và chỉ khi còn ít nhất một phần tử bật nó, nên số đếm về 0 thì tắt bit đó.
 
-**1438. Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit.** $P$ = "max $-$ min $>$ limit". Nới ra thì max không giảm, min không tăng nên $P$ được giữ. Hai deque lưu chỉ số, đầu deque là vị trí của max và min: 
+**1438. Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit.** $P$ = "max $-$ min $>$ limit". Nới ra thì max không giảm, min không tăng nên $P$ được giữ. Hai deque lưu chỉ số, đầu deque là vị trí của max và min. Với max, trước khi thêm $r$ ta bỏ ở đuôi mọi phần tử không lớn hơn `nums[r]`: chúng rời đoạn trước $r$ nên không còn cần để làm max: 
 
 ```java
 class Solution {
@@ -297,7 +304,9 @@ Mỗi vị trí vào deque một lần, ra tối đa một lần, nên cả mả
 
 ### Khi không cần bỏ chính xác
 
-**424. Longest Repeating Character Replacement.** $P$ = "độ dài $-$ tần số lớn nhất $> K$". Tần số lớn nhất khó cập nhật khi `l` rời đi, nhưng vì chỉ tìm **dài nhất**, ta được giữ giá trị lớn nhất từng gặp, không cần giảm.
+**424. Longest Repeating Character Replacement.** Được thay tối đa $K$ ký tự để cả đoạn giống nhau, nên $P$ = "độ dài $-$ tần số lớn nhất $> K$". Nới thêm một ký tự thì độ dài tăng 1, tần số lớn nhất tăng tối đa 1, nên $P$ được giữ.
+
+Tần số lớn nhất khó cập nhật khi `l` rời đi, nhưng vì chỉ tìm **dài nhất**, ta được giữ giá trị lớn nhất từng gặp, không cần giảm.
 
 ```java
 class Solution {
@@ -326,16 +335,9 @@ Cách này **không** dùng được để đếm số đoạn, vì `l` có th�
 
 Khi đề cho sẵn độ dài $K$ (567, 1343, 239) thì $l = r - K + 1$ (từ $r \ge K - 1$), không phải tìm ranh giới và cũng không cần $P$. Chỉ còn câu hỏi ở trên: thêm `a[r]`, bỏ `a[r - K]` thì cập nhật thế nào. Ví dụ 239 cần max nên dùng deque.
 
-## Khi không chọn được P 
+## Khi chưa chọn được P
 
-Dùng brute force in dãy đúng/sai của $Q$ theo $l$, với từng $r$. Khung cần đủ hai điều:
-
-- Mọi dãy đều có dạng `Q Q Q x x x`, hoặc mọi dãy đều có dạng `x x Q Q Q`. 
-- Ranh giới không lùi khi $r$ tăng.
-
-Thiếu một điều là khung có thể sai. Ví dụ `[3, -1]` với $Q$ = "tổng $\ge 3$": dãy tại $r = 0$ là `Q`, tại $r = 1$ là `x x`, đều đúng dạng, nhưng $L$ lùi từ $0$ về $-1$. `l` không lùi theo nên khung đếm ra 2 đoạn có $Q$, thực tế chỉ có 1.
-  
-Nhiều khi chỉ cần biến đổi đề một bước là lại dùng được khung.
+Nhiều khi chỉ cần biến đổi đề một bước là lại dùng được khung: trừ hai lần đếm, cố định thêm một tham số, xét phần ngoài đoạn, hoặc chạy trên dãy khác.
 
 ### Đúng K: trừ hai lần đếm
 
@@ -399,7 +401,7 @@ Công thức quen thuộc `atMost(K) - atMost(K - 1)` cũng tách như vậy, nh
 
 Cố định $d$, số ký tự khác nhau, rồi chạy khung với $P$ = "có hơn $d$ ký tự khác nhau", lần lượt $d = 1..26$. Tại mỗi $r$, chỉ cần xét đoạn dài nhất không có $P$: nếu một đoạn có đúng $d$ ký tự khác nhau thỏa đề, đoạn dài nhất kia chứa nó và có cùng tập ký tự, nên tần số không giảm và cũng thỏa đề.
 
-Đoạn thỏa đề khi số ký tự khác nhau đạt ít nhất $K$ lần bằng số ký tự khác nhau. Giữ hai biến đếm này là kiểm tra được trong $O(1)$.
+Giữ hai biến đếm: số ký tự khác nhau, và số ký tự đã xuất hiện ít nhất $K$ lần. Đoạn thỏa đề khi hai số này bằng nhau, kiểm tra trong $O(1)$.
 
 ### P nói về phần ngoài đoạn
 
