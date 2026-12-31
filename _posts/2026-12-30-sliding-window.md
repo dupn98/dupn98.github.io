@@ -276,7 +276,7 @@ class Solution {
 }
 ```
 
-**Vì sao bỏ `l` xong, đầu deque vẫn là max?** Deque `max` gồm các vị trí $q_0 < q_1 < \dots < r$ có giá trị giảm dần. Coi $q_{-1} = l - 1$, ta có:
+**Vì sao bỏ `l` xong, đầu deque vẫn là max?** Deque `max` chỉ chứa các vị trí trong đoạn, $l \le q_0 < q_1 < \dots < q_m = r$, với giá trị giảm dần. Coi $q_{-1} = l - 1$, ta có:
 
 $$
 a[q_i] \text{ là max của } [q_{i-1} + 1, r] \qquad (1)
