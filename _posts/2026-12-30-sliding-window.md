@@ -276,13 +276,17 @@ class Solution {
 }
 ```
 
-**Vì sao bỏ `l` xong, đầu deque vẫn là max?** Deque `max` chỉ chứa các vị trí trong đoạn, $l \le q_0 < q_1 < \dots < q_m = r$, với giá trị giảm dần. Coi $q_{-1} = l - 1$, ta có:
+**Vì sao bỏ `l` xong, đầu deque vẫn là max?** Deque `max` chỉ chứa các vị trí trong đoạn, $l \le q_0 < q_1 < \dots < q_m = r$, với giá trị giảm dần. Ta có:
 
 $$
-a[q_i] \text{ là max của } [q_{i-1} + 1, r] \qquad (1)
+\begin{aligned}
+a[q_0] &\text{ là max của } [l, r] \\
+a[q_i] &\text{ là max của } [q_{i-1} + 1, r], \quad i \ge 1
+\end{aligned}
+\qquad (1)
 $$
 
-Vì mỗi vị trí trong khoảng này mà không có trong deque đều đã bị một phần tử đứng sau, không nhỏ hơn nó, đẩy ra. Lần theo chuỗi đẩy đó thì tới một phần tử còn trong deque, từ $q_i$ trở đi, nên không lớn hơn $a[q_i]$.
+Lấy một vị trí $j$ trong khoảng đang xét mà không có trong deque. $j$ từng được thêm vào, và chỉ có hai đường ra: ở đầu, khi `l` đi qua nó, hoặc ở đuôi, khi một phần tử đứng sau và không nhỏ hơn đẩy nó ra. Vì $j \ge l$ nên `l` chưa đi qua, vậy $j$ đã bị đẩy ra ở đuôi. Phần tử đẩy nó cũng đứng sau $l$, nên cứ lần tiếp như vậy sẽ tới một phần tử còn trong deque, từ $q_i$ trở đi, nên không lớn hơn $a[q_i]$.
 
 Khi bỏ $l$, ta cần max của $[l+1, r]$:
 
