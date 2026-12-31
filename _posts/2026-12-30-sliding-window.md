@@ -273,6 +273,21 @@ class Solution {
 }
 ```
 
+**Vì sao bỏ `l` xong, đầu deque vẫn là max?** Deque `max` gồm các vị trí $q_0 < q_1 < \dots < r$ có giá trị giảm dần. Coi $q_{-1} = l - 1$, ta có:
+
+$$
+a[q_i] \text{ là max của } [q_{i-1} + 1, r] \qquad (1)
+$$
+
+Vì mỗi vị trí trong khoảng này mà không có trong deque đều đã bị một phần tử đứng sau, không nhỏ hơn nó, đẩy ra. Lần theo chuỗi đẩy đó thì tới một phần tử còn trong deque, từ $q_i$ trở đi, nên không lớn hơn $a[q_i]$.
+
+Khi bỏ $l$, ta cần max của $[l+1, r]$:
+
+- $q_0 = l$: bỏ $q_0$. Theo (1), $a[q_1]$ là max của $[q_0 + 1, r]$, chính là $[l+1, r]$. Lúc này chắc chắn có $q_1$: `while` chỉ chạy khi max khác min, nên $l < r$, mà $r$ luôn ở trong deque.
+- $q_0 > l$: không bỏ ai. $a[q_0]$ là max của $[l, r]$ và vẫn nằm trong $[l+1, r]$, nên vẫn là max.
+
+Mỗi vị trí vào deque một lần, ra tối đa một lần, nên cả mảng tốn $O(n)$. Deque `min` chứng minh tương tự.
+
 ### Đoạn có độ dài cố định
 
 Khi đề cho sẵn độ dài $K$ (567, 1343, 239) thì $l = r - K + 1$ (từ $r \ge K - 1$), không phải tìm ranh giới và cũng không cần $P$. Chỉ còn câu hỏi ở trên: thêm `a[r]`, bỏ `a[r - K]` thì cập nhật thế nào. Ví dụ 239 cần max nên dùng deque.
@@ -292,11 +307,26 @@ Nhiều khi chỉ cần biến đổi đề một bước là lại dùng đư�
 
 **992. Subarrays with K Different Integers.** Với "đúng $K$ giá trị khác nhau", nới hay co đều có thể hỏng. Dãy theo $l$ có dạng `x x Q Q x x`: phần đúng nằm giữa **hai** ranh giới.
 
-Đặt $P_k$ = "có ít nhất $k$ giá trị khác nhau", nới ra vẫn giữ. "Đúng $K$" là có $P_K$ nhưng không có $P_{K+1}$, mà đoạn nào có $P_{K+1}$ thì cũng có $P_K$, nên: 
+Khung không đếm thẳng được "đúng $K$", nhưng đếm được "ít nhất $k$": đặt $P_k$ = "có ít nhất $k$ giá trị khác nhau" thì nới ra vẫn giữ, đếm số đoạn có $P_k$ như bài 1358.
+
+Vậy ta tìm "đúng $K$" bên trong "ít nhất $K$". Một đoạn có ít nhất $K$ giá trị khác nhau thì rơi vào đúng một trong hai loại:
+
+- có đúng $K$ giá trị,
+- có từ $K+1$ giá trị trở lên, tức là có $P_{K+1}$.
+
+Nên:
 
 $$
-\text{đúng } K = (\text{số đoạn có } P_K) - (\text{số đoạn có } P_{K+1})
+(\text{số đoạn có } P_K) = (\text{số đoạn đúng } K) + (\text{số đoạn có } P_{K+1})
 $$
+
+Chuyển vế:
+
+$$
+(\text{số đoạn đúng } K) = (\text{số đoạn có } P_K) - (\text{số đoạn có } P_{K+1})
+$$
+
+Ví dụ `[1, 2, 1, 2, 3]`, $K = 2$: có 10 đoạn chứa ít nhất 2 giá trị khác nhau, trong đó 3 đoạn chứa ít nhất 3. Còn lại $10 - 3 = 7$ đoạn có đúng 2.
 
 ```java
 class Solution {
@@ -320,19 +350,14 @@ class Solution {
 }
 ```
 
-Công thức quen thuộc `atMost(K) - atMost(K - 1)` cũng là phép trừ này, nhưng đếm phần còn lại: `atMost(k)` đếm các đoạn có tối đa $k$ giá trị khác nhau, tức không có $P_{k+1}$. Khi nào trừ $K + 1$, khi nào trừ $K - 1$? Bắt đầu từ nhóm có chứa $K$, rồi trừ phần thừa (`k` là tham số của hàm):
+Công thức quen thuộc `atMost(K) - atMost(K - 1)` cũng tách như vậy, nhưng theo chiều "tối đa": đoạn có tối đa $K$ giá trị thì hoặc có đúng $K$, hoặc có tối đa $K-1$. Với ví dụ trên là $12 - 5 = 7$.
 
-| Đếm kiểu | Nhóm ban đầu (số giá trị khác nhau) | Phần thừa | Công thức | `while` | Cộng vào `count` |
-| --- | --- | --- | --- | --- | --- |
-| ít nhất | $K, K+1, \dots$ | từ $K+1$ trở lên | `atLeast(K) - atLeast(K + 1)` | `distinct >= k` | `l` |
-| tối đa | $1, \dots, K$ | từ $K-1$ trở xuống | `atMost(K) - atMost(K - 1)` | `distinct > k` | `r - l + 1` |
+| Đếm kiểu | Loại cần bỏ | Công thức | `while` | Cộng vào `count` |
+| --- | --- | --- | --- | --- |
+| ít nhất $K$ | ít nhất $K+1$ | `atLeast(K) - atLeast(K + 1)` | `distinct >= k` | `l` |
+| tối đa $K$ | tối đa $K-1$ | `atMost(K) - atMost(K - 1)` | `distinct > k` | `r - l + 1` |
 
-Ví dụ `[1, 2, 1, 2, 3]`, $K = 2$. Trong 15 đoạn: 5 đoạn có 1 giá trị khác nhau; **7** đoạn có 2 giá trị; 3 đoạn có 3 giá trị.
-
-- Ít nhất: $(7 + 3) - 3 = 7$.
-- Tối đa: $(5 + 7) - 5 = 7$.
-
-Hai cách cho cùng kết quả, chọn cách nào cũng được, miễn là `while` và phần cộng vào `count` đi đúng cặp.
+1248 (đúng $K$ số lẻ) và 930 (tổng đúng bằng $K$, mảng 0/1) làm y hệt. Ở bài 930, $K$ có thể bằng $0$ nên `while` cần thêm `l <= r`.
 
 ### Cố định thêm một tham số 
 
