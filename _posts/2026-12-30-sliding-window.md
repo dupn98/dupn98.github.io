@@ -238,16 +238,19 @@ class Solution {
 
 ## Kiểm tra P thật nhanh 
 
-Khung giữ nguyên, chỉ đổi cấu trúc dữ liệu lưu trạng thái của đoạn. Câu cần hỏi: **bỏ `a[l]` thì cập nhật thế nào?**
+Khung giữ nguyên, chỉ đổi cấu trúc dữ liệu lưu trạng thái của đoạn. Câu cần hỏi: **khi `l` rời đi thì cập nhật thế nào?** Cập nhật đúng nghĩa là trạng thái mới phải bằng trạng thái tính lại từ đầu trên $[l+1, r]$.
 
-| $P$ dựa trên           | Bỏ `a[l]`                   | Lưu bằng                                | Bài              |
-| ---------------------- | --------------------------- | --------------------------------------- | ---------------- |
-| tổng, số lượng, tần số | trừ đi                      | biến đếm, mảng tần số                   | 76, 3, 209, 1004 |
-| số giá trị khác nhau   | giảm tần số, về 0 thì bớt 1 | mảng tần số (hoặc hash map) và biến đếm | 904, 992         |
-| OR                     | không trừ thẳng được        | số phần tử bật từng bit                 | 3097             |
-| min, max               | không trừ thẳng được        | monotonic deque                       | 1438             |
+| $P$ dựa trên | Lưu | Khi `l` rời đi | Bài |
+| --- | --- | --- | --- |
+| tổng, số lượng | biến đếm | `sum -= a[l]` | 209, 1004 |
+| tần số | mảng tần số | `cnt[a[l]]--` | 76, 3 |
+| số giá trị khác nhau | mảng tần số (hoặc hash map) và biến đếm | `if (--cnt[a[l]] == 0) distinct--` | 904, 992 |
+| OR | số phần tử bật từng bit | với mỗi bit `b` mà `a[l]` bật: `if (--bits[b] == 0) or -= 1 << b` | 3097 |
+| min, max | monotonic deque chứa vị trí | với mỗi deque: `if (q.peekFirst() == l) q.pollFirst()` | 1438 |
 
-Với OR: `[6, 6]` và `[6]` đều có OR bằng 6. Bỏ một số 6, đoạn đầu còn 6, đoạn sau còn 0. Chỉ biết OR và số bị bỏ thì chưa đủ để tính kết quả mới, nên phải đếm số phần tử bật từng bit.
+Ba dòng đầu trừ thẳng được. Hai dòng cuối thì không, nên phải lưu thêm thông tin để biết ai còn lại sau khi `l` rời đi.
+
+Với OR: `[6, 6]` và `[6]` đều có OR bằng 6. Bỏ một số 6, đoạn đầu còn 6, đoạn sau còn 0. Chỉ biết OR và số bị bỏ thì chưa đủ để tính kết quả mới, nên phải đếm số phần tử bật từng bit. Một bit còn trong OR khi và chỉ khi còn ít nhất một phần tử bật nó, nên số đếm về 0 thì tắt bit đó.
 
 **1438. Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit.** $P$ = "max $-$ min $>$ limit". Nới ra thì max không giảm, min không tăng nên $P$ được giữ. Hai deque lưu chỉ số, đầu deque là vị trí của max và min: 
 
@@ -287,6 +290,33 @@ Khi bỏ $l$, ta cần max của $[l+1, r]$:
 - $q_0 > l$: không bỏ ai. $a[q_0]$ là max của $[l, r]$ và vẫn nằm trong $[l+1, r]$, nên vẫn là max.
 
 Mỗi vị trí vào deque một lần, ra tối đa một lần, nên cả mảng tốn $O(n)$. Deque `min` chứng minh tương tự.
+
+### Khi không cần bỏ chính xác
+
+**424. Longest Repeating Character Replacement.** $P$ = "độ dài $-$ tần số lớn nhất $> K$". Tần số lớn nhất khó cập nhật khi `l` rời đi, nhưng vì chỉ tìm **dài nhất**, ta được giữ giá trị lớn nhất từng gặp, không cần giảm.
+
+```java
+class Solution {
+    public int characterReplacement(String s, int k) {
+        int[] cnt = new int[26];
+        int l = 0, maxFreq = 0, best = 0;
+        for (int r = 0; r < s.length(); r++) {
+            maxFreq = Math.max(maxFreq, ++cnt[s.charAt(r) - 'A']);
+            while (r - l + 1 - maxFreq > k) {
+                cnt[s.charAt(l) - 'A']--; // không giảm maxFreq
+                l++;
+            }
+            best = Math.max(best, r - l + 1);
+        }
+        return best;
+    }
+}
+```
+
+- **Không bị thiếu:** `maxFreq` không nhỏ hơn tần số thật, nên `while` dừng sớm hơn hoặc đúng lúc. Đoạn giữ lại không ngắn hơn đoạn đúng.
+- **Không bị thừa:** đoạn giữ lại dài tối đa `maxFreq + K`. Lúc `maxFreq` đạt được, có một đoạn thật chứa `maxFreq` ký tự giống nhau và dài không quá `maxFreq + K`. Nới đoạn đó tới độ dài `maxFreq + K` (hoặc hết chuỗi) vẫn chỉ phải thay tối đa $K$ ký tự, nên độ dài này đạt được thật.
+
+Cách này **không** dùng được để đếm số đoạn, vì `l` có thể không còn bằng $L(r) + 1$.
 
 ### Đoạn có độ dài cố định
 
@@ -366,6 +396,66 @@ Công thức quen thuộc `atMost(K) - atMost(K - 1)` cũng tách như vậy, nh
 Cố định $d$, số ký tự khác nhau, rồi chạy khung với $P$ = "có hơn $d$ ký tự khác nhau", lần lượt $d = 1..26$. Tại mỗi $r$, chỉ cần xét đoạn dài nhất không có $P$: nếu một đoạn có đúng $d$ ký tự khác nhau thỏa đề, đoạn dài nhất kia chứa nó và có cùng tập ký tự, nên tần số không giảm và cũng thỏa đề.
 
 Đoạn thỏa đề khi số ký tự khác nhau đạt ít nhất $K$ lần bằng số ký tự khác nhau. Giữ hai biến đếm này là kiểm tra được trong $O(1)$.
+
+### P nói về phần ngoài đoạn
+
+Có đề đặt điều kiện lên phần **còn lại** của mảng. Nới đoạn ra thì phần ngoài co lại, nên câu hỏi chọn $P$ thành: phần ngoài co lại thì điều kiện có chắc vẫn giữ không? Khi cập nhật cũng ngược lại: thêm `a[r]` là lấy nó khỏi phần ngoài, còn `l` rời đi là **trả** `a[l]` về phần ngoài.
+
+**1658. Minimum Operations to Reduce X to Zero.** Bỏ ít phần tử nhất ở hai đầu sao cho tổng bỏ đi bằng `x`, tức là giữ đoạn giữa dài nhất mà tổng phần ngoài bằng `x`. Các số đều dương, nên lấy $P$ = "tổng phần ngoài $<$ `x`".
+
+```java
+class Solution {
+    public int minOperations(int[] nums, int x) {
+        int out = 0, l = 0, best = -1;
+        for (int v : nums) out += v;
+        if (out < x) return -1;
+        for (int r = 0; r < nums.length; r++) {
+            out -= nums[r];
+            while (out < x) {
+                out += nums[l]; // trả a[l] về phần ngoài
+                l++;
+            }
+            if (out == x) best = Math.max(best, r - l + 1);
+        }
+        return best < 0 ? -1 : nums.length - best;
+    }
+}
+```
+
+Với mỗi $r$, `l` càng tăng thì tổng ngoài càng lớn, nên chỉ có tối đa một `l` cho tổng ngoài đúng bằng `x`. Nếu có thì đó là `l` đầu tiên không còn $P$, chính là `l` sau `while`.
+
+### Chạy khung trên dãy tự dựng
+
+`l` và `r` không nhất thiết chạy trên mảng của đề. Dựng một dãy $b$ mới rồi chạy khung trên $b$, `l` rời đi thì bỏ `b[l]`. Ba cách dựng hay gặp:
+
+| Dựng $b$ | Dùng khi |
+| --- | --- |
+| sắp xếp mảng | thứ tự ban đầu không quan trọng, chỉ quan tâm các giá trị gần nhau |
+| gộp nhiều dãy rồi sắp xếp, mỗi phần tử kèm nhãn dãy gốc | cần chọn từ nhiều dãy cùng lúc |
+| với mỗi giá trị, danh sách các vị trí của nó | mỗi lần chỉ quan tâm một giá trị |
+
+Độ dài cần tìm có khi là hiệu $b[r] - b[l]$ thay vì số phần tử. $b$ không giảm nên với mỗi $r$, đoạn ngắn nhất có $P$ vẫn bắt đầu tại $L(r)$.
+
+**1838. Frequency of the Most Frequent Element.** Được tăng tổng cộng tối đa `k` đơn vị, hỏi nhiều nhất bao nhiêu phần tử bằng nhau. Rẻ nhất là nâng các phần tử gần nhau nhất lên bằng phần tử lớn nhất trong nhóm. Vì vậy sắp xếp trước, nhóm đó sẽ là một đoạn liền nhau. $P$ = "chi phí nâng cả đoạn lên $b[r]$ lớn hơn `k`": nới ra thì chi phí không giảm.
+
+```java
+class Solution {
+    public int maxFrequency(int[] nums, int k) {
+        Arrays.sort(nums);
+        long sum = 0;
+        int l = 0, best = 0;
+        for (int r = 0; r < nums.length; r++) {
+            sum += nums[r];
+            while ((long) nums[r] * (r - l + 1) - sum > k) {
+                sum -= nums[l];
+                l++;
+            }
+            best = Math.max(best, r - l + 1);
+        }
+        return best;
+    }
+}
+```
 
 ### Vẫn không được: đổi cách làm
 
