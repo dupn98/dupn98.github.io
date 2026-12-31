@@ -248,7 +248,7 @@ Khung giữ nguyên, chỉ đổi cấu trúc dữ liệu lưu trạng thái c�
 | OR | số phần tử bật từng bit | với mỗi bit `b` mà `a[l]` bật: `if (--bits[b] == 0) or -= 1 << b` | 3097 |
 | min, max | monotonic deque chứa vị trí | với mỗi deque: `if (q.peekFirst() == l) q.pollFirst()` | 1438 |
 
-Ba dòng đầu trừ thẳng được. Hai dòng cuối thì không, nên phải lưu thêm thông tin để biết ai còn lại sau khi `l` rời đi.
+Hai dòng đầu trừ thẳng được. Ba dòng sau thì không, nên phải lưu thêm thông tin để biết ai còn lại sau khi `l` rời đi: số giá trị khác nhau và OR cần số đếm, min và max cần deque.
 
 Với OR: `[6, 6]` và `[6]` đều có OR bằng 6. Bỏ một số 6, đoạn đầu còn 6, đoạn sau còn 0. Chỉ biết OR và số bị bỏ thì chưa đủ để tính kết quả mới, nên phải đếm số phần tử bật từng bit. Một bit còn trong OR khi và chỉ khi còn ít nhất một phần tử bật nó, nên số đếm về 0 thì tắt bit đó.
 
@@ -290,7 +290,7 @@ Lấy một vị trí $j$ trong khoảng đang xét mà không có trong deque. 
 
 Khi bỏ $l$, ta cần max của $[l+1, r]$:
 
-- $q_0 = l$: bỏ $q_0$. Theo (1), $a[q_1]$ là max của $[q_0 + 1, r]$, chính là $[l+1, r]$. Lúc này chắc chắn có $q_1$: `while` chỉ chạy khi max khác min, nên $l < r$, mà $r$ luôn ở trong deque.
+- $q_0 = l$: bỏ $q_0$. Theo (1), $a[q_1]$ là max của $[q_0 + 1, r]$, chính là $[l+1, r]$. Lúc này chắc chắn có $q_1$: vì `limit` $\ge 0$, `while` chỉ chạy khi max khác min, nên $l < r$, mà $r$ luôn ở trong deque.
 - $q_0 > l$: không bỏ ai. $a[q_0]$ là max của $[l, r]$ và vẫn nằm trong $[l+1, r]$, nên vẫn là max.
 
 Mỗi vị trí vào deque một lần, ra tối đa một lần, nên cả mảng tốn $O(n)$. Deque `min` chứng minh tương tự.
@@ -318,7 +318,7 @@ class Solution {
 ```
 
 - **Không bị thiếu:** `maxFreq` không nhỏ hơn tần số thật, nên `while` dừng sớm hơn hoặc đúng lúc. Đoạn giữ lại không ngắn hơn đoạn đúng.
-- **Không bị thừa:** đoạn giữ lại dài tối đa `maxFreq + K`. Lúc `maxFreq` đạt được, có một đoạn thật chứa `maxFreq` ký tự giống nhau và dài không quá `maxFreq + K`. Nới đoạn đó tới độ dài `maxFreq + K` (hoặc hết chuỗi) vẫn chỉ phải thay tối đa $K$ ký tự, nên độ dài này đạt được thật.
+- **Không bị thừa:** đoạn giữ lại dài tối đa `maxFreq + K`. Lúc `maxFreq` đạt được, có một đoạn thật chứa `maxFreq` ký tự giống nhau và dài không quá `maxFreq + K`: `maxFreq` mỗi lần chỉ tăng 1, trước khi thêm `s[r]` đoạn dài tối đa `(maxFreq - 1) + K`, thêm một ký tự thì tối đa `maxFreq + K`. Nới đoạn đó tới độ dài `maxFreq + K` (hoặc hết chuỗi) vẫn chỉ phải thay tối đa $K$ ký tự, nên độ dài này đạt được thật.
 
 Cách này **không** dùng được để đếm số đoạn, vì `l` có thể không còn bằng $L(r) + 1$.
 
@@ -426,6 +426,8 @@ class Solution {
 }
 ```
 
+Nhờ dòng `if (out < x)`, đoạn rỗng không có $P$ nên `while` không cần `l <= r`.
+
 Với mỗi $r$, `l` càng tăng thì tổng ngoài càng lớn, nên chỉ có tối đa một `l` cho tổng ngoài đúng bằng `x`. Nếu có thì đó là `l` đầu tiên không còn $P$, chính là `l` sau `while`.
 
 ### Chạy khung trên dãy tự dựng
@@ -438,7 +440,7 @@ Với mỗi $r$, `l` càng tăng thì tổng ngoài càng lớn, nên chỉ có 
 | gộp nhiều dãy rồi sắp xếp, mỗi phần tử kèm nhãn dãy gốc | cần chọn từ nhiều dãy cùng lúc |
 | với mỗi giá trị, danh sách các vị trí của nó | mỗi lần chỉ quan tâm một giá trị |
 
-Độ dài cần tìm có khi là hiệu $b[r] - b[l]$ thay vì số phần tử. $b$ không giảm nên với mỗi $r$, đoạn ngắn nhất có $P$ vẫn bắt đầu tại $L(r)$.
+Độ dài cần tìm có khi là hiệu $b[r] - b[l]$ thay vì số phần tử. $b$ không giảm nên với mỗi $r$, đoạn ngắn nhất có $P$ vẫn bắt đầu tại $L(r)$. Sau `while`, độ dài đó là `b[r] - b[l - 1]`, khi `l > 0`.
 
 **1838. Frequency of the Most Frequent Element.** Được tăng tổng cộng tối đa `k` đơn vị, hỏi nhiều nhất bao nhiêu phần tử bằng nhau. Rẻ nhất là nâng các phần tử gần nhau nhất lên bằng phần tử lớn nhất trong nhóm. Vì vậy sắp xếp trước, nhóm đó sẽ là một đoạn liền nhau. $P$ = "chi phí nâng cả đoạn lên $b[r]$ lớn hơn `k`": nới ra thì chi phí không giảm.
 
